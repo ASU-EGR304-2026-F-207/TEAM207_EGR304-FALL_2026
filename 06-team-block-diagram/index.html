@@ -552,6 +552,57 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#team-uart-communication-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team UART Communication Connections
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Team UART Communication Connections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#connection-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      Connection Table
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#microphone-board-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Microphone Board Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ambient-light-board-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Ambient-Light Board Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#communication-fault-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      Communication Fault Monitoring
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -678,6 +729,57 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#team-uart-communication-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team UART Communication Connections
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Team UART Communication Connections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#connection-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      Connection Table
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#microphone-board-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Microphone Board Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ambient-light-board-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Ambient-Light Board Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#communication-fault-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      Communication Fault Monitoring
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -713,6 +815,142 @@
 <p><strong>Figure 1:</strong> Team 207 Block Diagram
 <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../team207-block-diagram2.png" data-desc-position="bottom"><img alt="Team 207 Block Diagram" src="../team207-block-diagram2.png"></a>
 <a href="https://app.diagrams.net/#G1_G6MJIzGkZMXay39FLlBgE4gDPBz6y6s#%7B%22pageId%22%3A%22D7A3hRXi8sjnXgM3Vncy%22%7D">Drawio.com</a></p>
+<h2 id="team-uart-communication-connections">Team UART Communication Connections</h2>
+<p>All inter-board UART communication uses:</p>
+<ul>
+<li><strong>Baud Rate:</strong> 9600 baud</li>
+<li><strong>Data Bits:</strong> 8</li>
+<li><strong>Parity:</strong> None</li>
+<li><strong>Stop Bits:</strong> 1</li>
+<li><strong>Format:</strong> ASCII</li>
+<li><strong>Common Ground:</strong> Required between all communicating boards</li>
+</ul>
+<h3 id="connection-table">Connection Table</h3>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>From</th>
+<th>To</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RA3 → RF1</td>
+<td>Main Controller RA3 / UART3 TX</td>
+<td>Microphone Board RF1 / RX</td>
+<td>UART</td>
+<td>Main controller transmit line to the microphone board</td>
+</tr>
+<tr>
+<td>RF0 → RA4</td>
+<td>Microphone Board RF0 / TX</td>
+<td>Main Controller RA4 / UART3 RX</td>
+<td>UART</td>
+<td>Sends microphone status <code>M,0</code> or <code>M,1</code> to the main controller</td>
+</tr>
+<tr>
+<td>RC2 → RA4</td>
+<td>Main Controller RC2 / UART1 TX</td>
+<td>Ambient-Light Board RA4 / RX</td>
+<td>UART</td>
+<td>Main controller transmit line to the ambient-light board</td>
+</tr>
+<tr>
+<td>RA3 → RC3</td>
+<td>Ambient-Light Board RA3 / TX</td>
+<td>Main Controller RC3 / UART1 RX</td>
+<td>UART</td>
+<td>Sends ambient-light status <code>L,0</code> or <code>L,1</code> to the main controller</td>
+</tr>
+<tr>
+<td>GND → GND</td>
+<td>Main Controller GND</td>
+<td>Microphone Board GND</td>
+<td>Ground</td>
+<td>Provides the common electrical reference required for UART communication</td>
+</tr>
+<tr>
+<td>GND → GND</td>
+<td>Main Controller GND</td>
+<td>Ambient-Light Board GND</td>
+<td>Ground</td>
+<td>Provides the common electrical reference required for UART communication</td>
+</tr>
+</tbody>
+</table>
+<h3 id="microphone-board-communication">Microphone Board Communication</h3>
+<p>The microphone board communicates with the Main Controller through UART3.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Main Controller Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>M,0\r\n</code></td>
+<td>RA6 and RA7 status LEDs ON</td>
+</tr>
+<tr>
+<td><code>M,1\r\n</code></td>
+<td>RA6 and RA7 status LEDs OFF</td>
+</tr>
+</tbody>
+</table>
+<p>The microphone status does <strong>not</strong> affect the Q1-Q5 RGB LED arrays.</p>
+<h3 id="ambient-light-board-communication">Ambient-Light Board Communication</h3>
+<p>The ambient-light board communicates with the Main Controller through UART1.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Main Controller Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L,0\r\n</code></td>
+<td>Dark condition — Q1-Q5 RGB LED arrays permitted</td>
+</tr>
+<tr>
+<td><code>L,1\r\n</code></td>
+<td>Bright condition — Q1-Q5 RGB LED arrays disabled</td>
+</tr>
+</tbody>
+</table>
+<h3 id="communication-fault-monitoring">Communication Fault Monitoring</h3>
+<p>The Main Controller monitors both UART communication channels. A channel is considered faulted if a valid message has not been received for more than <strong>5 seconds</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Trouble LED</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solid ON</td>
+<td>Both communication channels healthy</td>
+</tr>
+<tr>
+<td>1 flash</td>
+<td>Ambient-Light Board communication fault</td>
+</tr>
+<tr>
+<td>2 flashes</td>
+<td>Microphone Board communication fault</td>
+</tr>
+<tr>
+<td>3 flashes</td>
+<td>Both communication channels faulted</td>
+</tr>
+</tbody>
+</table>
+<p>A valid message from a faulted channel immediately restores that channel's communication status.</p>
 
 
 
