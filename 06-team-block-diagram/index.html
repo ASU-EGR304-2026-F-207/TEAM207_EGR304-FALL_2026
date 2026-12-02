@@ -553,13 +553,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#team-uart-communication-connections" class="md-nav__link">
+  <a href="#team-digital-communication-connections" class="md-nav__link">
     <span class="md-ellipsis">
-      Team UART Communication Connections
+      Team Digital Communication Connections
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Team UART Communication Connections">
+    <nav class="md-nav" aria-label="Team Digital Communication Connections">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -589,17 +589,26 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#communication-fault-monitoring" class="md-nav__link">
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main-controller-self-test-connections" class="md-nav__link">
     <span class="md-ellipsis">
-      Communication Fault Monitoring
+      Main Controller Self-Test Connections
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#main-controller-status-indicator" class="md-nav__link">
+    <span class="md-ellipsis">
+      Main Controller Status Indicator
+    </span>
+  </a>
   
 </li>
       
@@ -730,13 +739,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#team-uart-communication-connections" class="md-nav__link">
+  <a href="#team-digital-communication-connections" class="md-nav__link">
     <span class="md-ellipsis">
-      Team UART Communication Connections
+      Team Digital Communication Connections
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Team UART Communication Connections">
+    <nav class="md-nav" aria-label="Team Digital Communication Connections">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -766,17 +775,26 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#communication-fault-monitoring" class="md-nav__link">
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main-controller-self-test-connections" class="md-nav__link">
     <span class="md-ellipsis">
-      Communication Fault Monitoring
+      Main Controller Self-Test Connections
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#main-controller-status-indicator" class="md-nav__link">
+    <span class="md-ellipsis">
+      Main Controller Status Indicator
+    </span>
+  </a>
   
 </li>
       
@@ -806,25 +824,19 @@
   <h1>Team Block Diagram</h1>
 
 <h2 id="introduction">Introduction</h2>
-<p>The block diagram represents Team 207’s Dorm Room Relaxing Light, a system designed to create a comfortable lighting environment by combining user controls with environmental sensing. Although each subsystem performs a different task, they all use a Microchip PIC18F57Q43 Curiosity Nano microcontroller and communicate through connectors to operate as one complete system.</p>
-<p>The first subsystem focuses on user interaction and system control. It includes an OLED screen, several buttons, and LEDs. The OLED screen provides information to the user while the buttons allow the user to change or control system settings. The microcontroller uses PWM to control the LEDs, allowing their brightness or lighting behavior to be adjusted.</p>
-<p>The second subsystem focuses on temperature sensing. A temperature sensor measures the surrounding temperature and sends its signal through an operational amplifier before reaching the microcontroller's analog-to-digital converter (ADC). The microcontroller can then interpret the temperature data and use it as part of the lighting system's control.</p>
-<p>The third subsystem focuses on ambient light sensing. A light sensor detects the amount of light in the room and sends the signal through an operational amplifier to the ADC. This allows the system to determine the surrounding light level and potentially adjust the LEDs accordingly.</p>
-<p>Overall, the three subsystems have distinct purposes: user control, temperature measurement, and light measurement. Working together, they allow the relaxing light to respond to both the user's inputs and the surrounding environment, creating a more adaptable and personalized lighting system.</p>
+<p>The block diagram represents Team 207's <strong>Dorm Room Relaxing Light</strong>, a system designed to create a comfortable lighting environment by combining user controls with environmental sensing. Although each subsystem performs a different task, they use Microchip PIC18F57Q43 Curiosity Nano microcontrollers and communicate through dedicated digital connections to operate as one complete system.</p>
+<p>The first subsystem is the <strong>Main Controller</strong>, which manages the RGB lighting system and user controls. Push buttons allow the user to adjust LED brightness and select different colors. The microcontroller uses hardware PWM outputs to control five MOSFET-driven LED banks. The Main Controller also receives digital status signals from the Microphone Board and Ambient-Light Board and responds to those environmental inputs.</p>
+<p>The second subsystem is the <strong>Microphone Board</strong>. A microphone circuit detects sound in the room and processes the signal before it reaches the microcontroller. The Microphone Board provides a digital HIGH/LOW status signal to the Main Controller. The signal is HIGH during quiet conditions and LOW when the programmed sound threshold is exceeded. The Main Controller uses this signal to control two microphone-status LEDs. The microphone status does <strong>not</strong> affect the Q1-Q5 RGB LED arrays.</p>
+<p>The third subsystem is the <strong>Ambient-Light Board</strong>. A light sensor detects the amount of ambient light in the room and provides the sensor signal to its microcontroller. The Ambient-Light Board processes this measurement and provides a digital HIGH/LOW status signal to the Main Controller. A LOW signal indicates a dark condition and permits operation of the RGB LED arrays. A HIGH signal indicates a bright condition and disables the RGB LED arrays.</p>
+<p>Overall, the three subsystems have distinct purposes: user and RGB lighting control, sound detection, and ambient-light detection. Working together, they allow the relaxing light to respond to both user inputs and environmental conditions.</p>
 <h2 id="images">Images</h2>
-<p><strong>Figure 1:</strong> Team 207 Block Diagram
-<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../team207-block-diagram2.png" data-desc-position="bottom"><img alt="Team 207 Block Diagram" src="../team207-block-diagram2.png"></a>
-<a href="https://app.diagrams.net/#G1_G6MJIzGkZMXay39FLlBgE4gDPBz6y6s#%7B%22pageId%22%3A%22D7A3hRXi8sjnXgM3Vncy%22%7D">Drawio.com</a></p>
-<h2 id="team-uart-communication-connections">Team UART Communication Connections</h2>
-<p>All inter-board UART communication uses:</p>
-<ul>
-<li><strong>Baud Rate:</strong> 9600 baud</li>
-<li><strong>Data Bits:</strong> 8</li>
-<li><strong>Parity:</strong> None</li>
-<li><strong>Stop Bits:</strong> 1</li>
-<li><strong>Format:</strong> ASCII</li>
-<li><strong>Common Ground:</strong> Required between all communicating boards</li>
-</ul>
+<p><strong>Figure 1:</strong> Team 207 Block Diagram</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../BlockDiagram3.png" data-desc-position="bottom"><img alt="Team 207 Block Diagram" src="../BlockDiagram3.png"></a></p>
+<p><a href="https://app.diagrams.net/#G1_G6MJIzGkZMXay39FLlBgE4gDPBz6y6s#%7B%22pageId%22%3A%22D7A3hRXi8sjnXgM3Vncy%22%7D">Drawio.com</a></p>
+<h2 id="team-digital-communication-connections">Team Digital Communication Connections</h2>
+<p>Inter-board communication uses dedicated <strong>digital HIGH/LOW GPIO signals</strong> rather than UART serial communication.</p>
+<p>Each remote board actively drives its output either HIGH or LOW. All communicating boards must share a <strong>common ground</strong> so that the digital signals have the same electrical reference.</p>
+<p>The Main Controller uses internal weak pull-ups on its communication inputs. This provides a defined fail-safe HIGH state if either remote board is disconnected.</p>
 <h3 id="connection-table">Connection Table</h3>
 <table>
 <thead>
@@ -838,119 +850,162 @@
 </thead>
 <tbody>
 <tr>
-<td>RA3 → RF1</td>
-<td>Main Controller RA3 / UART3 TX</td>
-<td>Microphone Board RF1 / RX</td>
-<td>UART</td>
-<td>Main controller transmit line to the microphone board</td>
+<td>RF0 -&gt; RA4</td>
+<td>Microphone Board RF0</td>
+<td>Main Controller RA4 / <code>Mic_Coms_RX</code></td>
+<td>Digital GPIO</td>
+<td>Sends the microphone sound-detection status to the Main Controller</td>
 </tr>
 <tr>
-<td>RF0 → RA4</td>
-<td>Microphone Board RF0 / TX</td>
-<td>Main Controller RA4 / UART3 RX</td>
-<td>UART</td>
-<td>Sends microphone status <code>M,0</code> or <code>M,1</code> to the main controller</td>
+<td>RA3 -&gt; RC3</td>
+<td>Ambient-Light Board RA3</td>
+<td>Main Controller RC3 / <code>Light_Coms_RX</code></td>
+<td>Digital GPIO</td>
+<td>Sends the ambient-light status to the Main Controller</td>
 </tr>
 <tr>
-<td>RC2 → RA4</td>
-<td>Main Controller RC2 / UART1 TX</td>
-<td>Ambient-Light Board RA4 / RX</td>
-<td>UART</td>
-<td>Main controller transmit line to the ambient-light board</td>
-</tr>
-<tr>
-<td>RA3 → RC3</td>
-<td>Ambient-Light Board RA3 / TX</td>
-<td>Main Controller RC3 / UART1 RX</td>
-<td>UART</td>
-<td>Sends ambient-light status <code>L,0</code> or <code>L,1</code> to the main controller</td>
-</tr>
-<tr>
-<td>GND → GND</td>
-<td>Main Controller GND</td>
+<td>GND -&gt; GND</td>
 <td>Microphone Board GND</td>
+<td>Main Controller GND</td>
 <td>Ground</td>
-<td>Provides the common electrical reference required for UART communication</td>
+<td>Provides the common electrical reference for the microphone status signal</td>
 </tr>
 <tr>
-<td>GND → GND</td>
-<td>Main Controller GND</td>
+<td>GND -&gt; GND</td>
 <td>Ambient-Light Board GND</td>
+<td>Main Controller GND</td>
 <td>Ground</td>
-<td>Provides the common electrical reference required for UART communication</td>
+<td>Provides the common electrical reference for the ambient-light status signal</td>
 </tr>
 </tbody>
 </table>
 <h3 id="microphone-board-communication">Microphone Board Communication</h3>
-<p>The microphone board communicates with the Main Controller through UART3.</p>
+<p>The Microphone Board communicates with the Main Controller using a single digital GPIO output.</p>
+<p>The Microphone Board uses <strong>RF0</strong> as its output, which connects to <strong>RA4 (<code>Mic_Coms_RX</code>)</strong> on the Main Controller.</p>
 <table>
 <thead>
 <tr>
-<th>Message</th>
+<th>Microphone Board RF0</th>
+<th>Main Controller RA4</th>
+<th>Condition</th>
 <th>Main Controller Response</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>M,0\r\n</code></td>
+<td>HIGH</td>
+<td>HIGH</td>
+<td>Quiet / no sound trigger</td>
+<td>RA6 and RA7 status LEDs OFF</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>LOW</td>
+<td>Sound threshold exceeded</td>
 <td>RA6 and RA7 status LEDs ON</td>
 </tr>
 <tr>
-<td><code>M,1\r\n</code></td>
+<td>Disconnected</td>
+<td>HIGH through internal pull-up</td>
+<td>No microphone signal</td>
 <td>RA6 and RA7 status LEDs OFF</td>
 </tr>
 </tbody>
 </table>
 <p>The microphone status does <strong>not</strong> affect the Q1-Q5 RGB LED arrays.</p>
 <h3 id="ambient-light-board-communication">Ambient-Light Board Communication</h3>
-<p>The ambient-light board communicates with the Main Controller through UART1.</p>
+<p>The Ambient-Light Board communicates with the Main Controller using a single digital GPIO output.</p>
+<p>The Ambient-Light Board output connects to <strong>RC3 (<code>Light_Coms_RX</code>)</strong> on the Main Controller.</p>
 <table>
 <thead>
 <tr>
-<th>Message</th>
+<th>Ambient-Light Output</th>
+<th>Main Controller RC3</th>
+<th>Condition</th>
 <th>Main Controller Response</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>L,0\r\n</code></td>
-<td>Dark condition — Q1-Q5 RGB LED arrays permitted</td>
+<td>LOW</td>
+<td>LOW</td>
+<td>Dark</td>
+<td>Q1-Q5 RGB LED arrays permitted</td>
 </tr>
 <tr>
-<td><code>L,1\r\n</code></td>
-<td>Bright condition — Q1-Q5 RGB LED arrays disabled</td>
+<td>HIGH</td>
+<td>HIGH</td>
+<td>Bright</td>
+<td>Q1-Q5 RGB LED arrays disabled</td>
+</tr>
+<tr>
+<td>Disconnected</td>
+<td>HIGH through internal pull-up</td>
+<td>No light-board signal</td>
+<td>Q1-Q5 RGB LED arrays disabled</td>
 </tr>
 </tbody>
 </table>
-<h3 id="communication-fault-monitoring">Communication Fault Monitoring</h3>
-<p>The Main Controller monitors both UART communication channels. A channel is considered faulted if a valid message has not been received for more than <strong>5 seconds</strong>.</p>
+<p>The internal weak pull-up on RC3 provides fail-safe behavior. If the Ambient-Light Board is disconnected, the Main Controller reads a HIGH state and prevents the RGB arrays from operating.</p>
+<h2 id="main-controller-self-test-connections">Main Controller Self-Test Connections</h2>
+<p>The Main Controller includes dedicated self-test outputs that allow its input and output functions to be demonstrated without the Microphone Board or Ambient-Light Board.</p>
 <table>
 <thead>
 <tr>
-<th>Trouble LED</th>
-<th>Status</th>
+<th>Pin</th>
+<th>From</th>
+<th>To</th>
+<th>Type</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Solid ON</td>
-<td>Both communication channels healthy</td>
+<td>RF4 -&gt; RC3</td>
+<td>Main Controller <code>Light_Coms_TX</code></td>
+<td>Main Controller <code>Light_Coms_RX</code></td>
+<td>GPIO Loopback</td>
+<td>Simulates the Ambient-Light Board during self-test</td>
 </tr>
 <tr>
-<td>1 flash</td>
-<td>Ambient-Light Board communication fault</td>
-</tr>
-<tr>
-<td>2 flashes</td>
-<td>Microphone Board communication fault</td>
-</tr>
-<tr>
-<td>3 flashes</td>
-<td>Both communication channels faulted</td>
+<td>RF5 -&gt; RA4</td>
+<td>Main Controller <code>Mic_Coms_TX</code></td>
+<td>Main Controller <code>Mic_Coms_RX</code></td>
+<td>GPIO Loopback</td>
+<td>Simulates the Microphone Board during self-test</td>
 </tr>
 </tbody>
 </table>
-<p>A valid message from a faulted channel immediately restores that channel's communication status.</p>
+<p>During <strong>Normal Mode</strong>, RF4 and RF5 are configured as high-impedance inputs so they do not interfere with signals from the remote boards.</p>
+<p>During <strong>Test Mode</strong>, RF4 and RF5 become digital outputs and are driven LOW.</p>
+<p>The RF4 LOW signal causes RC3 to read LOW, simulating a dark condition and permitting operation of the RGB arrays.</p>
+<p>The RF5 LOW signal causes RA4 to read LOW, simulating a detected-sound condition and illuminating the two microphone-status LEDs.</p>
+<p><strong>PB3 / RD3</strong> toggles between Normal Mode and Test Mode.</p>
+<h2 id="main-controller-status-indicator">Main Controller Status Indicator</h2>
+<p>The Main Controller uses the <strong>RF7 Trouble LED</strong> as a firmware and operating-mode indicator rather than as a communication-fault indicator.</p>
+<table>
+<thead>
+<tr>
+<th>RF7 Status LED</th>
+<th>Operating State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 flash per second</td>
+<td>Normal Mode</td>
+</tr>
+<tr>
+<td>Approximately 3 flashes per second</td>
+<td>Test Mode</td>
+</tr>
+</tbody>
+</table>
+<p>In <strong>Normal Mode</strong>, the RF7 LED uses the following pattern:</p>
+<p><code>500 ms ON -&gt; 500 ms OFF -&gt; repeat</code></p>
+<p>In <strong>Test Mode</strong>, the RF7 LED uses the following pattern:</p>
+<p><code>167 ms ON -&gt; 167 ms OFF -&gt; repeat</code></p>
+<p>This provides a visual indication that the Main Controller firmware is operating and clearly identifies when the built-in self-test mode is active.</p>
 
 
 

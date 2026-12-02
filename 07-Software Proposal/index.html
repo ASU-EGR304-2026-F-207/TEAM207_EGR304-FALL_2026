@@ -564,9 +564,36 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#communications" class="md-nav__link">
+  <a href="#digital-communications" class="md-nav__link">
     <span class="md-ellipsis">
-      Communications
+      Digital Communications
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#led-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      LED Control
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-self-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      Built-In Self-Test
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-indicator" class="md-nav__link">
+    <span class="md-ellipsis">
+      Status Indicator
     </span>
   </a>
   
@@ -679,9 +706,36 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#communications" class="md-nav__link">
+  <a href="#digital-communications" class="md-nav__link">
     <span class="md-ellipsis">
-      Communications
+      Digital Communications
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#led-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      LED Control
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-self-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      Built-In Self-Test
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-indicator" class="md-nav__link">
+    <span class="md-ellipsis">
+      Status Indicator
     </span>
   </a>
   
@@ -722,14 +776,158 @@
   <h1>Software Proposal</h1>
 
 <h2 id="introduction">Introduction</h2>
-<p>The software for this project is developed using <strong>MPLAB X IDE</strong>, <strong>MCC Melody</strong>, and the <strong>XC8 compiler</strong> for the PIC18F57Q43 Curiosity Nano. MCC Melody is used to configure the microcontroller peripherals, including PWM, UART, timers, and GPIO. The main controller uses <strong>two independent full-duplex asynchronous UART serial communication links</strong>, configured for <strong>9600 baud, 8 data bits, no parity, and 1 stop bit (8-N-1)</strong>. The temperature-controller interface uses <strong>UART3</strong>, with <strong>RA3 as TX and RA4 as RX</strong>, while the ambient-light-controller interface uses <strong>UART1</strong>, with <strong>RC2 as TX and RC3 as RX</strong>. Each remote board has its own power supply, but all boards must share a <strong>common ground</strong> for the UART signals to operate correctly.</p>
-<p>The <strong>temperature board</strong> is expected to measure and process the ambient temperature and transmit the resulting temperature in degrees Fahrenheit to the main board using the message format <code>T,###</code>, terminated with carriage-return/line-feed characters. For example, <code>T,72\r\n</code> represents 72°F. The main board interprets this value to control two temperature indicator LEDs: both LEDs are off below 32°F, LED 1 is on from 32°F through 99°F, and both LEDs are on at 100°F or above.</p>
-<p>The <strong>ambient-light board</strong> is expected to measure the room's light level, convert it to a digital scale from <strong>1 to 100</strong>, and transmit it to the main board using the format <code>L,###</code>, also terminated with carriage-return/line-feed characters. For example, <code>L,37\r\n</code> represents an ambient-light level of 37. When the received light level is below 50, the main controller permits operation of the RGB LED array. At a light level of 50 or greater, the RGB array is disabled.</p>
-<p>The main controller uses hardware <strong>PWM outputs</strong> to control five MOSFET-driven LED banks, allowing adjustment of brightness, color mixing, gradual color transitions, and preset lighting patterns. Three push buttons provide user control of brightness, static color, and preset operating mode. A standalone software test mode is also included so simulated temperature and ambient-light values can be used to test the main controller independently before the two remote sensor boards are connected.</p>
-<h2 id="communications">Communications</h2>
-<p>Communication between the controllers uses a simple <strong>ASCII-based message format</strong> transmitted over the UART links. Sensor measurements are converted into human-readable ASCII characters before transmission. The ambient-light controller sends messages in the format <code>L,###\r\n</code>, where <code>L</code> identifies the message as a light-level measurement and <code>###</code> represents an integer value from 1 to 100. For example, <code>L,37\r\n</code> represents an ambient-light level of 37. The temperature controller uses the same structure with the format <code>T,###\r\n</code>, where <code>T</code> identifies temperature data in degrees Fahrenheit. Each message ends with the ASCII control characters <code>\r\n</code>. The <code>\r</code> character is <strong>Carriage Return (CR), ASCII 13 or 0x0D</strong>, and <code>\n</code> is <strong>Line Feed (LF), ASCII 10 or 0x0A</strong>. These characters act as an <strong>end-of-message delimiter</strong>, allowing the receiving PIC to determine when a complete message has been received and is ready to be processed. Each sensor controller transmits an updated message every <strong>500 ms (2 Hz)</strong>. The main controller monitors the arrival of valid messages, and if either communication channel does not provide a valid message for <strong>5 seconds</strong>, the firmware identifies a communication failure and illuminates the Trouble LED.</p>
+<p>The software for this project is developed using <strong>MPLAB X IDE</strong>, <strong>MCC Melody</strong>, and the <strong>XC8 compiler</strong> for the PIC18F57Q43 Curiosity Nano. MCC Melody is used to configure the microcontroller peripherals, including PWM, timers, and GPIO.</p>
+<p>The system consists of a <strong>main controller</strong>, an <strong>ambient-light controller</strong>, and a <strong>microphone controller</strong>. Communication between the remote controllers and the main controller uses dedicated digital <strong>HIGH/LOW GPIO signals</strong> rather than serial UART communication. This simplifies the interface because each remote controller only needs to communicate a binary operating condition to the main controller.</p>
+<p>The ambient-light controller provides a digital status signal to the main controller through <strong>RC3 (<code>Light_Coms_RX</code>)</strong>. A <strong>LOW</strong> signal represents a dark condition and permits operation of the RGB LED array. A <strong>HIGH</strong> signal represents a bright condition and disables the RGB LED array. An internal weak pull-up is enabled on RC3 so that if the ambient-light controller is disconnected or is not actively providing a signal, the input defaults HIGH and the RGB LED array remains disabled.</p>
+<p>The microphone controller provides a digital status signal to the main controller through <strong>RA4 (<code>Mic_Coms_RX</code>)</strong>. The microphone board outputs a <strong>HIGH</strong> signal during quiet conditions and changes the output <strong>LOW</strong> when its sound-detection threshold is exceeded. The main controller uses this signal to control two microphone-status LEDs on RA6 and RA7. A LOW microphone input turns both status LEDs on, while a HIGH input turns both status LEDs off. An internal weak pull-up is enabled on RA4 so that if the microphone board is disconnected, the input defaults HIGH and the microphone-status LEDs remain off.</p>
+<p>Each remote controller has its own power source. A <strong>common ground</strong> is required between the communicating boards so that the HIGH and LOW logic levels have the same electrical reference.</p>
+<p>The main controller uses hardware <strong>PWM outputs</strong> to control five MOSFET-driven RGB LED banks. PWM1 controls the two red banks, PWM2 controls the two green banks, and PWM3 controls the blue bank. This allows the user to adjust LED brightness and select different RGB color combinations.</p>
+<p>Three push buttons provide local user control. The first push button controls brightness, the second selects the static RGB color, and the third selects between normal operation and the built-in self-test mode.</p>
+<h2 id="digital-communications">Digital Communications</h2>
+<p>Communication between the three controllers uses dedicated digital GPIO signals. Because each remote board only needs to communicate a binary condition, a continuously driven HIGH or LOW signal provides a simpler interface than transmitting formatted serial messages.</p>
+<p>The ambient-light board provides its status to the main controller through the <code>Light_Coms_RX</code> input on <strong>RC3</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Light Input</th>
+<th>Condition</th>
+<th>Main Controller Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOW</td>
+<td>Dark</td>
+<td>RGB LED array operation permitted</td>
+</tr>
+<tr>
+<td>HIGH</td>
+<td>Bright</td>
+<td>RGB LED array disabled</td>
+</tr>
+<tr>
+<td>No external signal</td>
+<td>Internal pull-up produces HIGH</td>
+<td>RGB LED array disabled</td>
+</tr>
+</tbody>
+</table>
+<p>The RGB array is therefore <strong>fail-safe OFF</strong> if the ambient-light board is disconnected. A valid LOW signal must be received before the user-operated brightness and color controls can illuminate the RGB arrays.</p>
+<p>The microphone board provides its status to the main controller through the <code>Mic_Coms_RX</code> input on <strong>RA4</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Microphone Input</th>
+<th>Condition</th>
+<th>Main Controller Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOW</td>
+<td>Sound threshold exceeded</td>
+<td>RA6 and RA7 ON</td>
+</tr>
+<tr>
+<td>HIGH</td>
+<td>Quiet / no sound trigger</td>
+<td>RA6 and RA7 OFF</td>
+</tr>
+<tr>
+<td>No external signal</td>
+<td>Internal pull-up produces HIGH</td>
+<td>RA6 and RA7 OFF</td>
+</tr>
+</tbody>
+</table>
+<p>The microphone input operates independently of the RGB LED arrays. Changes in the microphone signal do not enable, disable, or otherwise alter the five MOSFET-driven RGB LED banks.</p>
+<p>The internal weak pull-ups on RC3 and RA4 ensure that both inputs have defined states if their respective remote boards are disconnected. This prevents floating GPIO inputs from causing unintended LED operation.</p>
+<h2 id="led-control">LED Control</h2>
+<p>The RGB lighting system consists of five MOSFET-driven LED banks controlled by three hardware PWM peripherals.</p>
+<table>
+<thead>
+<tr>
+<th>PWM Output</th>
+<th>PIC Pin</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PWM1 OUT1</td>
+<td>RC0</td>
+<td>Red Bank 1</td>
+</tr>
+<tr>
+<td>PWM1 OUT2</td>
+<td>RC1</td>
+<td>Red Bank 2</td>
+</tr>
+<tr>
+<td>PWM2 OUT1</td>
+<td>RB0</td>
+<td>Green Bank 1</td>
+</tr>
+<tr>
+<td>PWM2 OUT2</td>
+<td>RB1</td>
+<td>Green Bank 2</td>
+</tr>
+<tr>
+<td>PWM3 OUT1</td>
+<td>RB3</td>
+<td>Blue Bank</td>
+</tr>
+</tbody>
+</table>
+<p>The user can select one of five brightness levels using <strong>PB1 / RD1</strong>:</p>
+<p><code>0% → 25% → 50% → 75% → 100% → repeat</code></p>
+<p>The controller starts at <strong>0% brightness</strong>. Each valid button press advances to the next brightness level.</p>
+<p>The user can select the static RGB color using <strong>PB2 / RD2</strong>:</p>
+<p><code>Red → Green → Blue → Yellow → Cyan → Magenta → White → repeat</code></p>
+<p>The colors are generated by combining the red, green, and blue PWM channels as required. For example, yellow uses the red and green channels, cyan uses green and blue, magenta uses red and blue, and white uses all three channels.</p>
+<p>The brightness and color controls are only permitted to produce visible RGB output when the ambient-light input on RC3 indicates a dark condition.</p>
+<h2 id="built-in-self-test">Built-In Self-Test</h2>
+<p>The main controller includes a built-in self-test feature that allows the main-board functions to be demonstrated without requiring the ambient-light or microphone boards to be connected.</p>
+<p>Two spare GPIO outputs are used for this purpose:</p>
+<table>
+<thead>
+<tr>
+<th>Test Output</th>
+<th>PIC Pin</th>
+<th>Test Input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Light_Coms_TX</code></td>
+<td>RF4</td>
+<td>RC3 <code>Light_Coms_RX</code></td>
+</tr>
+<tr>
+<td><code>Mic_Coms_TX</code></td>
+<td>RF5</td>
+<td>RA4 <code>Mic_Coms_RX</code></td>
+</tr>
+</tbody>
+</table>
+<p>During testing, RF4 is connected to RC3 and RF5 is connected to RA4.</p>
+<p><strong>PB3 / RD3</strong> toggles the controller between <strong>Normal Mode</strong> and <strong>Test Mode</strong>.</p>
+<p>In Normal Mode, RF4 and RF5 are configured as high-impedance digital inputs. This prevents the self-test circuitry from driving or interfering with signals supplied by the actual remote controllers.</p>
+<p>In Test Mode, RF4 and RF5 are configured as digital outputs and driven LOW. The LOW signal from RF4 is received on RC3 and simulates a dark ambient-light condition. This permits the RGB arrays to operate so that PB1 and PB2 can be used to demonstrate brightness and color control. The LOW signal from RF5 is received on RA4 and simulates an active microphone condition, causing the two microphone-status LEDs to illuminate.</p>
+<p>The self-test therefore verifies the GPIO signal paths as well as the main controller's response to the two external inputs.</p>
+<h2 id="status-indicator">Status Indicator</h2>
+<p>The main controller uses the <strong>RF7 Trouble LED</strong> as a firmware and operating-mode status indicator.</p>
+<p>During <strong>Normal Mode</strong>, RF7 flashes once per second:</p>
+<p><code>500 ms ON → 500 ms OFF → repeat</code></p>
+<p>During <strong>Test Mode</strong>, RF7 flashes approximately three times per second:</p>
+<p><code>167 ms ON → 167 ms OFF → repeat</code></p>
+<p>This provides an immediate visual indication that the microcontroller firmware is executing and also identifies whether the controller is operating normally or is currently in its built-in self-test mode.</p>
 <h2 id="selection">Selection</h2>
-<p>UART with an ASCII-based message format was selected because it provides a <strong>simple and reliable method of communication</strong> between the three PIC controllers. Using two independent UART channels gives each sensor board a dedicated point-to-point connection, eliminating bus contention and reducing communication complexity. ASCII messages are also easy to generate, interpret, and troubleshoot because the transmitted data can be read directly with a serial terminal during development. The relatively low sensor update rate requires very little bandwidth, making <strong>9600-baud UART</strong> more than adequate while keeping both the hardware and software implementation straightforward.</p>
+<p>Dedicated digital GPIO communication was selected because the remote controllers only need to communicate binary operating conditions to the main controller. A serial protocol would require additional configuration, message formatting, transmission, reception, buffering, and parsing without providing a significant advantage for the required information.</p>
+<p>Using dedicated GPIO connections allows each remote controller to communicate its condition with a continuously driven HIGH or LOW logic level. This reduces software complexity and makes the interface easier to test with standard electrical measurements.</p>
+<p>The use of internal weak pull-ups on the main controller's RC3 and RA4 inputs also provides defined fail-safe behavior if either remote board is disconnected. A missing ambient-light signal defaults to the condition that disables the RGB arrays, while a missing microphone signal defaults to the condition that turns the microphone-status LEDs off.</p>
+<p>The built-in RF4/RF5 self-test outputs allow the main controller to independently demonstrate its input processing, RGB PWM control, microphone indicators, push-button controls, and operating-mode indication without requiring the two remote sensor controllers to be present.</p>
 
 
 
