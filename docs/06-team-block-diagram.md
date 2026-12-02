@@ -3,73 +3,104 @@ title: Team Block Diagram
 ---
 
 ## Introduction
-The block diagram represents Team 207’s Dorm Room Relaxing Light, a system designed to create a comfortable lighting environment by combining user controls with environmental sensing. Although each subsystem performs a different task, they all use a Microchip PIC18F57Q43 Curiosity Nano microcontroller and communicate through connectors to operate as one complete system.
 
-The first subsystem focuses on user interaction and system control. It includes an OLED screen, several buttons, and LEDs. The OLED screen provides information to the user while the buttons allow the user to change or control system settings. The microcontroller uses PWM to control the LEDs, allowing their brightness or lighting behavior to be adjusted.
+The block diagram represents Team 207's **Dorm Room Relaxing Light**, a system designed to create a comfortable lighting environment by combining user controls with environmental sensing. Although each subsystem performs a different task, they use Microchip PIC18F57Q43 Curiosity Nano microcontrollers and communicate through dedicated digital connections to operate as one complete system.
 
-The second subsystem focuses on temperature sensing. A temperature sensor measures the surrounding temperature and sends its signal through an operational amplifier before reaching the microcontroller's analog-to-digital converter (ADC). The microcontroller can then interpret the temperature data and use it as part of the lighting system's control.
+The first subsystem is the **Main Controller**, which manages the RGB lighting system and user controls. Push buttons allow the user to adjust LED brightness and select different colors. The microcontroller uses hardware PWM outputs to control five MOSFET-driven LED banks. The Main Controller also receives digital status signals from the Microphone Board and Ambient-Light Board and responds to those environmental inputs.
 
-The third subsystem focuses on ambient light sensing. A light sensor detects the amount of light in the room and sends the signal through an operational amplifier to the ADC. This allows the system to determine the surrounding light level and potentially adjust the LEDs accordingly.
+The second subsystem is the **Microphone Board**. A microphone circuit detects sound in the room and processes the signal before it reaches the microcontroller. The Microphone Board provides a digital HIGH/LOW status signal to the Main Controller. The signal is HIGH during quiet conditions and LOW when the programmed sound threshold is exceeded. The Main Controller uses this signal to control two microphone-status LEDs. The microphone status does **not** affect the Q1-Q5 RGB LED arrays.
 
-Overall, the three subsystems have distinct purposes: user control, temperature measurement, and light measurement. Working together, they allow the relaxing light to respond to both the user's inputs and the surrounding environment, creating a more adaptable and personalized lighting system.
+The third subsystem is the **Ambient-Light Board**. A light sensor detects the amount of ambient light in the room and provides the sensor signal to its microcontroller. The Ambient-Light Board processes this measurement and provides a digital HIGH/LOW status signal to the Main Controller. A LOW signal indicates a dark condition and permits operation of the RGB LED arrays. A HIGH signal indicates a bright condition and disables the RGB LED arrays.
+
+Overall, the three subsystems have distinct purposes: user and RGB lighting control, sound detection, and ambient-light detection. Working together, they allow the relaxing light to respond to both user inputs and environmental conditions.
 
 ## Images
 
 **Figure 1:** Team 207 Block Diagram
-![Team 207 Block Diagram](team207-block-diagram2.png)
+
+![Team 207 Block Diagram](BlockDiagram3.png)
+
 [Drawio.com](https://app.diagrams.net/#G1_G6MJIzGkZMXay39FLlBgE4gDPBz6y6s#%7B%22pageId%22%3A%22D7A3hRXi8sjnXgM3Vncy%22%7D)
 
-## Team UART Communication Connections
+## Team Digital Communication Connections
 
-All inter-board UART communication uses:
+Inter-board communication uses dedicated **digital HIGH/LOW GPIO signals** rather than UART serial communication.
 
-- **Baud Rate:** 9600 baud
-- **Data Bits:** 8
-- **Parity:** None
-- **Stop Bits:** 1
-- **Format:** ASCII
-- **Common Ground:** Required between all communicating boards
+Each remote board actively drives its output either HIGH or LOW. All communicating boards must share a **common ground** so that the digital signals have the same electrical reference.
+
+The Main Controller uses internal weak pull-ups on its communication inputs. This provides a defined fail-safe HIGH state if either remote board is disconnected.
 
 ### Connection Table
 
 | Pin | From | To | Type | Description |
-|---|---|---|---|---|
-| RA3 → RF1 | Main Controller RA3 / UART3 TX | Microphone Board RF1 / RX | UART | Main controller transmit line to the microphone board |
-| RF0 → RA4 | Microphone Board RF0 / TX | Main Controller RA4 / UART3 RX | UART | Sends microphone status `M,0` or `M,1` to the main controller |
-| RC2 → RA4 | Main Controller RC2 / UART1 TX | Ambient-Light Board RA4 / RX | UART | Main controller transmit line to the ambient-light board |
-| RA3 → RC3 | Ambient-Light Board RA3 / TX | Main Controller RC3 / UART1 RX | UART | Sends ambient-light status `L,0` or `L,1` to the main controller |
-| GND → GND | Main Controller GND | Microphone Board GND | Ground | Provides the common electrical reference required for UART communication |
-| GND → GND | Main Controller GND | Ambient-Light Board GND | Ground | Provides the common electrical reference required for UART communication |
+| --- | --- | --- | --- | --- |
+| RF0 -> RA4 | Microphone Board RF0 | Main Controller RA4 / `Mic_Coms_RX` | Digital GPIO | Sends the microphone sound-detection status to the Main Controller |
+| RA3 -> RC3 | Ambient-Light Board RA3 | Main Controller RC3 / `Light_Coms_RX` | Digital GPIO | Sends the ambient-light status to the Main Controller |
+| GND -> GND | Microphone Board GND | Main Controller GND | Ground | Provides the common electrical reference for the microphone status signal |
+| GND -> GND | Ambient-Light Board GND | Main Controller GND | Ground | Provides the common electrical reference for the ambient-light status signal |
 
 ### Microphone Board Communication
 
-The microphone board communicates with the Main Controller through UART3.
+The Microphone Board communicates with the Main Controller using a single digital GPIO output.
 
-| Message | Main Controller Response |
-|---|---|
-| `M,0\r\n` | RA6 and RA7 status LEDs ON |
-| `M,1\r\n` | RA6 and RA7 status LEDs OFF |
+The Microphone Board uses **RF0** as its output, which connects to **RA4 (`Mic_Coms_RX`)** on the Main Controller.
+
+| Microphone Board RF0 | Main Controller RA4 | Condition | Main Controller Response |
+| --- | --- | --- | --- |
+| HIGH | HIGH | Quiet / no sound trigger | RA6 and RA7 status LEDs OFF |
+| LOW | LOW | Sound threshold exceeded | RA6 and RA7 status LEDs ON |
+| Disconnected | HIGH through internal pull-up | No microphone signal | RA6 and RA7 status LEDs OFF |
 
 The microphone status does **not** affect the Q1-Q5 RGB LED arrays.
 
 ### Ambient-Light Board Communication
 
-The ambient-light board communicates with the Main Controller through UART1.
+The Ambient-Light Board communicates with the Main Controller using a single digital GPIO output.
 
-| Message | Main Controller Response |
-|---|---|
-| `L,0\r\n` | Dark condition — Q1-Q5 RGB LED arrays permitted |
-| `L,1\r\n` | Bright condition — Q1-Q5 RGB LED arrays disabled |
+The Ambient-Light Board output connects to **RC3 (`Light_Coms_RX`)** on the Main Controller.
 
-### Communication Fault Monitoring
+| Ambient-Light Output | Main Controller RC3 | Condition | Main Controller Response |
+| --- | --- | --- | --- |
+| LOW | LOW | Dark | Q1-Q5 RGB LED arrays permitted |
+| HIGH | HIGH | Bright | Q1-Q5 RGB LED arrays disabled |
+| Disconnected | HIGH through internal pull-up | No light-board signal | Q1-Q5 RGB LED arrays disabled |
 
-The Main Controller monitors both UART communication channels. A channel is considered faulted if a valid message has not been received for more than **5 seconds**.
+The internal weak pull-up on RC3 provides fail-safe behavior. If the Ambient-Light Board is disconnected, the Main Controller reads a HIGH state and prevents the RGB arrays from operating.
 
-| Trouble LED | Status |
-|---|---|
-| Solid ON | Both communication channels healthy |
-| 1 flash | Ambient-Light Board communication fault |
-| 2 flashes | Microphone Board communication fault |
-| 3 flashes | Both communication channels faulted |
+## Main Controller Self-Test Connections
 
-A valid message from a faulted channel immediately restores that channel's communication status.
+The Main Controller includes dedicated self-test outputs that allow its input and output functions to be demonstrated without the Microphone Board or Ambient-Light Board.
+
+| Pin | From | To | Type | Description |
+| --- | --- | --- | --- | --- |
+| RF4 -> RC3 | Main Controller `Light_Coms_TX` | Main Controller `Light_Coms_RX` | GPIO Loopback | Simulates the Ambient-Light Board during self-test |
+| RF5 -> RA4 | Main Controller `Mic_Coms_TX` | Main Controller `Mic_Coms_RX` | GPIO Loopback | Simulates the Microphone Board during self-test |
+
+During **Normal Mode**, RF4 and RF5 are configured as high-impedance inputs so they do not interfere with signals from the remote boards.
+
+During **Test Mode**, RF4 and RF5 become digital outputs and are driven LOW.
+
+The RF4 LOW signal causes RC3 to read LOW, simulating a dark condition and permitting operation of the RGB arrays.
+
+The RF5 LOW signal causes RA4 to read LOW, simulating a detected-sound condition and illuminating the two microphone-status LEDs.
+
+**PB3 / RD3** toggles between Normal Mode and Test Mode.
+
+## Main Controller Status Indicator
+
+The Main Controller uses the **RF7 Trouble LED** as a firmware and operating-mode indicator rather than as a communication-fault indicator.
+
+| RF7 Status LED | Operating State |
+| --- | --- |
+| 1 flash per second | Normal Mode |
+| Approximately 3 flashes per second | Test Mode |
+
+In **Normal Mode**, the RF7 LED uses the following pattern:
+
+`500 ms ON -> 500 ms OFF -> repeat`
+
+In **Test Mode**, the RF7 LED uses the following pattern:
+
+`167 ms ON -> 167 ms OFF -> repeat`
+
+This provides a visual indication that the Main Controller firmware is operating and clearly identifies when the built-in self-test mode is active.
