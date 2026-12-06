@@ -320,6 +320,40 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../08-Resources/" class="md-tabs__link">
+        
+  
+    
+  
+  Resources
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../09-Reflection/" class="md-tabs__link">
+        
+  
+    
+  
+  Reflection
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -612,6 +646,33 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#message-structure-design-and-decision-making-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      Message Structure Design and Decision-Making Process
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-five-software-design-changes-since-the-software-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      Top Five Software Design Changes Since the Software Proposal
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#software-design-change-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Software Design Change Summary
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -632,6 +693,46 @@
   
   <span class="md-ellipsis">
     Software Proposal
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-Resources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Resources
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-Reflection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reflection
   </span>
   
 
@@ -793,6 +894,33 @@
   <a href="#main-controller-status-indicator" class="md-nav__link">
     <span class="md-ellipsis">
       Main Controller Status Indicator
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#message-structure-design-and-decision-making-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      Message Structure Design and Decision-Making Process
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-five-software-design-changes-since-the-software-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      Top Five Software Design Changes Since the Software Proposal
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#software-design-change-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Software Design Change Summary
     </span>
   </a>
   
@@ -1006,6 +1134,43 @@
 <p>In <strong>Test Mode</strong>, the RF7 LED uses the following pattern:</p>
 <p><code>167 ms ON -&gt; 167 ms OFF -&gt; repeat</code></p>
 <p>This provides a visual indication that the Main Controller firmware is operating and clearly identifies when the built-in self-test mode is active.</p>
+<h2 id="message-structure-design-and-decision-making-process">Message Structure Design and Decision-Making Process</h2>
+<p>The original software proposal called for communication between the three controllers using independent UART connections and ASCII-formatted messages. The initial design used messages such as <code>L,0\r\n</code> and <code>L,1\r\n</code> for the Ambient-Light Board and <code>M,0\r\n</code> and <code>M,1\r\n</code> for the Microphone Board. This structure was selected because ASCII messages are easy to read during development and could have been expanded later to transmit numerical sensor values. The Main Controller software was designed to receive each message, store incoming characters in a buffer, identify the carriage-return and line-feed delimiters, validate the message identifier and value, and then update the appropriate system state.</p>
+<p>During integration and testing, the team determined that the UART message structure was unnecessarily complicated for the information that ultimately needed to be transferred. Neither remote controller needed to send a large range of values to the Main Controller. The Ambient-Light Board only needed to communicate whether the RGB lighting should be permitted or disabled, while the Microphone Board only needed to communicate whether its sound-detection threshold had been exceeded. Each interface therefore represented only two possible states.</p>
+<p>The team decided to replace the formatted UART messages with dedicated digital <strong>HIGH/LOW GPIO signals</strong>. This eliminated the need for baud-rate configuration, ASCII conversion, receive buffers, end-of-message delimiters, message parsers, and UART communication timeouts. Instead, each remote controller continuously provides a defined digital state that can be read directly by the Main Controller.</p>
+<p>For the Ambient-Light interface, the final signal structure is <strong>LOW for a dark condition and HIGH for a bright condition</strong>. A LOW signal permits operation of the RGB LED arrays, while a HIGH signal disables them.</p>
+<p>For the Microphone interface, the final signal structure is <strong>HIGH during quiet conditions and LOW when the sound-detection threshold is exceeded</strong>. A LOW microphone signal causes the Main Controller's microphone-status LEDs to illuminate.</p>
+<p>Internal weak pull-ups were enabled on the Main Controller's communication inputs. This was an important part of the final communication design because a disconnected GPIO input would otherwise be electrically undefined. With the pull-ups enabled, the absence of a remote-board signal produces a defined HIGH state. The Ambient-Light input therefore defaults to the RGB arrays being disabled, while the Microphone input defaults to the microphone-status LEDs being off.</p>
+<p>The final communication structure is less flexible than the original ASCII protocol for transmitting numerical information, but it is better matched to the actual requirements of the completed system. The simplified interface reduced software complexity and provided signals that could be directly verified with a multimeter during integration. The final UML diagrams reflect this simplification by replacing UART reception, buffering, message parsing, and communication-fault processing with direct digital-input decisions followed by the appropriate output-control functions.</p>
+<h2 id="top-five-software-design-changes-since-the-software-proposal">Top Five Software Design Changes Since the Software Proposal</h2>
+<ol>
+<li><strong>UART communication was replaced with digital GPIO communication.</strong></li>
+</ol>
+<p>The original software proposal specified two independent 9600-baud UART interfaces using ASCII messages between the Main Controller and the remote sensor boards. During development and integration, this approach introduced significantly more complexity than was necessary for signals that ultimately contained only two meaningful states.</p>
+<p>The final design uses dedicated HIGH/LOW GPIO connections instead. As reflected in the updated UML diagrams, the Main Controller can now read the environmental states directly rather than waiting for and processing serial data.</p>
+<ol>
+<li><strong>Formatted ASCII messages and message parsers were eliminated.</strong></li>
+</ol>
+<p>The original software required messages such as <code>L,0\r\n</code>, <code>L,1\r\n</code>, <code>M,0\r\n</code>, and <code>M,1\r\n</code>. This required receive buffers, character-by-character processing, message delimiters, message validation, and separate parsing functions.</p>
+<p>Once the team determined that each remote board only needed to communicate a binary condition, the ASCII protocol no longer provided a useful advantage. The final software reads <code>Light_Coms_RX</code> and <code>Mic_Coms_RX</code> directly, substantially reducing the communication portion of the program and simplifying the corresponding UML program flow.</p>
+<ol>
+<li><strong>Fail-safe communication behavior was implemented using internal weak pull-ups.</strong></li>
+</ol>
+<p>Direct GPIO communication created a new design consideration because an input with its source disconnected can float between HIGH and LOW. During testing, this allowed the Main Controller to interpret a disconnected Ambient-Light input as a valid permissive condition. This could allow the RGB LEDs to remain user-operable even though no valid light-board signal was present.</p>
+<p>The issue was resolved by enabling the PIC18F57Q43's internal weak pull-ups on the Ambient-Light and Microphone inputs. A disconnected input now defaults HIGH. This keeps the RGB arrays disabled when the Ambient-Light Board is unavailable and keeps the microphone-status LEDs off when the Microphone Board is unavailable.</p>
+<ol>
+<li><strong>The original operating-mode software was replaced with a dedicated built-in self-test mode.</strong></li>
+</ol>
+<p>Earlier software designs used the third push button for additional lighting modes and later considered more complicated multi-state communication tests. As system integration became a larger concern, the team determined that the button would provide more value as a simple Normal/Test control.</p>
+<p>The final design uses PB3 to toggle between only two states: <strong>Normal Mode</strong> and <strong>Test Mode</strong>. In Normal Mode, the external boards control the communication inputs. In Test Mode, dedicated Main Controller GPIO outputs simulate the required external LOW signals so that the RGB controls, microphone indicators, push buttons, and input-processing functions can be demonstrated without the remote boards. The updated UML diagrams reflect this as a simple two-state decision rather than a sequence of multiple operating or test states.</p>
+<ol>
+<li><strong>Communication-fault processing was replaced with a simple operating-status heartbeat.</strong></li>
+</ol>
+<p>The original UART proposal included communication-valid flags, five-second message timeouts, and multiple Trouble LED flash codes for identifying failed UART channels. Once UART was removed, message-arrival timeouts no longer applied because the external conditions are represented continuously by GPIO logic levels.</p>
+<p>The RF7 Trouble LED was therefore repurposed as an operating-status indicator. It flashes approximately <strong>once per second during Normal Mode</strong> and approximately <strong>three times per second during Test Mode</strong>. This provides immediate confirmation that the Main Controller firmware is executing and makes the selected operating mode visually identifiable without retaining unnecessary UART fault-monitoring software.</p>
+<h2 id="software-design-change-summary">Software Design Change Summary</h2>
+<p>Overall, the software evolved from a relatively complex message-oriented architecture into a simpler state-oriented architecture. The original UART design was capable of transmitting more information, but that additional capability was unnecessary for the final binary sensor states required by the system.</p>
+<p>The final GPIO-based design reduced the amount of communication software, eliminated UART message parsing and timeout logic, provided fail-safe behavior through internal pull-ups, and made system integration easier to verify using direct voltage measurements. The updated UML diagrams support these changes by showing a more direct relationship between the environmental inputs, user controls, software decisions, and system outputs.</p>
 
 
 
