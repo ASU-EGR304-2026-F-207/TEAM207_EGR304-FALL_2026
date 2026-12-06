@@ -13,3 +13,5 @@
   <source src="MainBoardOperation.mp4" type="video/mp4">
   Your browser does not support the video tag.
 </video>
+
+[Open Main Board Operation Video](MainBoardOperation.mp4)
