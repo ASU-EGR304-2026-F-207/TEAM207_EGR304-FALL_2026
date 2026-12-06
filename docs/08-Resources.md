@@ -9,8 +9,9 @@
 ![](BoardsOperating.png)
 
 ## Main Board Operation
+
 <video
-    src="MainBoardOperation.mp4"
+    src="../MainBoardOperation.mp4"
     controls
     preload="metadata"
     width="800">
