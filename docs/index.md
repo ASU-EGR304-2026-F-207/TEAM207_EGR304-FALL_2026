@@ -32,3 +32,7 @@ Dr. Kevin Nichols<br>
 ## Project Overview
 
 The Dohicky device promotes helath and wellness through relaxing mood lighting. The design is for a desktop device with a small footprint and uses little power. The device can sense the room temperature and has small scale of LEDs that show the ambient temperature of the room. The device can also sense how much light is in the room. For example it can tell if it is night or day. These inputs, along with push buttons, allow the user to select a predifined lighting mode. Some lighting modes simulate a sunrise or sunset. Others mimic the ocean or rainforest. Future itterations may include white noise tha corresponds to the light theme and wake up and sleep modes. The next design itteration would most certainly have an oLED dispaly for more data and user friendly operation.  
+
+# Product View
+
+![](FinalBoards.png)
